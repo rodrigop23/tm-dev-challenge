@@ -18,6 +18,15 @@ Formato libre; el contenido importa más que la forma.
   Se deja así: es una herramienta del reto, no parte del juego, y TAB lo esconde.
 - **R-01, mantener pulsado el salto hace que el personaje rebote.** El requisito
   no lo define y se deja como venía en el armazón.
+- **R-14 pide pruebas, y además corregí `util.lua`.** Tres funciones no hacían lo
+  que dicen: `reloj(65)` daba `1:5`, `contar` se saltaba el último elemento y
+  `porcentaje` truncaba en vez de redondear.
+- **R-14, `reloj`:** un tiempo negativo se enseña como `0:00`, y pasada la hora
+  siguen creciendo los minutos (`62:05`).
+- **R-14, `porcentaje`:** más del 100 % no se limita, para no esconder un error de
+  quien llama. Con total 0 devuelve 0.
+- **R-14, `limitar` con el mínimo mayor que el máximo** queda sin definir y sin
+  prueba: es un mal uso de la función, no un caso que haya que sostener.
 
 ## Lo que dejé fuera, y por qué
 

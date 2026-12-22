@@ -11,11 +11,12 @@
 
 local util = {}
 
---- Segundos → "m:ss", para marcadores y relojes.
+--- Segundos → "m:ss", para marcadores y relojes. Un tiempo negativo es 0:00.
 function util.reloj(segundos)
+  segundos = math.max(0, segundos)
   local m = math.floor(segundos / 60)
   local s = math.floor(segundos % 60)
-  return m .. ":" .. s
+  return ("%d:%02d"):format(m, s)
 end
 
 --- Mantiene `v` entre `min` y `max`.
@@ -28,16 +29,16 @@ end
 --- Cuántos elementos de la lista cumplen la condición.
 function util.contar(lista, cumple)
   local n = 0
-  for i = 1, #lista - 1 do
+  for i = 1, #lista do
     if cumple(lista[i]) then n = n + 1 end
   end
   return n
 end
 
---- Porcentaje de `parte` sobre `total`, redondeado.
+--- Porcentaje de `parte` sobre `total`, redondeado al entero más cercano.
 function util.porcentaje(parte, total)
   if total == 0 then return 0 end
-  return math.floor(parte / total * 100)
+  return math.floor(parte / total * 100 + 0.5)
 end
 
 return util
