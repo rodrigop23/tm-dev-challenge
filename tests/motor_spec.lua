@@ -105,6 +105,7 @@ return function (t)
   t("no atraviesa una plataforma de lado", function (esperar)
     for _, caso in ipairs({ "derecha", "izquierda" }) do
       local m = motor.nuevo()
+      m.plataformas[4] = nil   -- la móvil arranca justo al lado y estorbaría
       local j, p = m.jugador, m.plataformas[2]
       local tope = caso == "derecha" and p.x - j.w or p.x + p.w
       j.x = caso == "derecha" and tope - 2 or tope + 2
@@ -192,5 +193,109 @@ return function (t)
     pulsar(m); pulsar(m)
     m:reiniciar()
     esperar(pulsar(m), "vuelve a tenerlo")
+  end)
+
+  -- Un mundo con el personaje apoyado en la plataforma móvil.
+  local function subido(x)
+    local m = motor.nuevo()
+    local j, p = m.jugador, m.plataformas[4]
+    j.x, j.y, j.vy = p.x + (x or 40), p.y - j.h, 0
+    m:actualizar(1 / 60, {})
+    return m, j, p
+  end
+
+  t("la plataforma móvil va y vuelve sin salirse de su recorrido", function (esperar)
+    local m = motor.nuevo()
+    local p = m.plataformas[4]
+    local min, max = math.huge, -math.huge
+    for _ = 1, 1200 do
+      m:actualizar(1 / 60, {})
+      min, max = math.min(min, p.x), math.max(max, p.x + p.w)
+    end
+    esperar(min == 420 and max == 800, ("fue de %s a %s"):format(min, max))
+  end)
+
+  t("la plataforma móvil te lleva encima sin temblar", function (esperar)
+    local m, j, p = subido()
+    local y, hueco, derecha, izquierda = j.y, j.x - p.x, false, false
+    for _ = 1, 1200 do
+      local antes = p.x
+      m:actualizar(1 / 60, {})
+      if p.x > antes then derecha = true elseif p.x < antes then izquierda = true end
+      if not (j.enSuelo and j.y == y and math.abs(j.x - p.x - hueco) < 1e-6) then
+        esperar(false, "se despegó o se movió respecto a ella"); break
+      end
+    end
+    esperar(derecha and izquierda, "tiene que probarse en los dos sentidos")
+  end)
+
+  t("al saltar no se conserva la velocidad de la plataforma", function (esperar)
+    local m, j = subido()
+    m:actualizar(1 / 60, { saltar = true })
+    local x = j.x
+    m:actualizar(1 / 60, {})
+    esperar(not j.enSuelo and j.x == x, "en el aire sube recto")
+  end)
+
+  t("si te lleva contra un obstáculo, te paras y ella sigue", function (esperar)
+    local m, j, p = subido()
+    local muro = { x = j.x + j.w + 10, y = j.y - 20, w = 30, h = 50 }
+    m.plataformas[#m.plataformas + 1] = muro
+    local x0 = p.x
+    for _ = 1, 30 do m:actualizar(1 / 60, {}) end
+    esperar(j.x + j.w == muro.x, "parado justo contra el muro")
+    esperar(j.enSuelo, "y todavía apoyado")
+    esperar(p.x > x0 + 30, "la plataforma siguió")
+  end)
+
+  t("si te lleva contra el borde del nivel, no te saca", function (esperar)
+    local m, j, p = subido(90)
+    m.ancho = 560
+    for _ = 1, 30 do m:actualizar(1 / 60, {}) end
+    esperar(j.x + j.w == m.ancho and j.enSuelo, "parado en el borde y apoyado")
+    esperar(p.x > 450, "la plataforma siguió")
+  end)
+
+  t("de lado empuja en el aire, y sin hueco espera", function (esperar)
+    local m = motor.nuevo()
+    local j, p = m.jugador, m.plataformas[4]
+    j.x, j.y, j.vy = p.x + p.w, p.y - 5, 0
+    m:actualizar(1 / 60, {})
+    esperar(p.x > 420 and math.abs(j.x - p.x - p.w) < 1e-6, "lo empuja")
+
+    m = motor.nuevo()
+    j, p = m.jugador, m.plataformas[4]
+    j.x, j.y, j.vy = p.x + p.w, p.y - 5, 0
+    m.plataformas[5] = { x = j.x + j.w, y = p.y - 60, w = 30, h = 100 }
+    m:actualizar(1 / 60, {})
+    esperar(p.x == 420 and j.x == p.x + p.w, "sin hueco, ni aplasta ni avanza")
+    for _ = 1, 60 do m:actualizar(1 / 60, {}) end
+    esperar(p.x > 420, "y sigue en cuanto el personaje cae")
+  end)
+
+  t("jugando al azar, el personaje nunca queda dentro de nada", function (esperar)
+    for semilla = 1, 60 do
+      math.randomseed(semilla)
+      local m = motor.nuevo()
+      local j, e = m.jugador, {}
+      j.x = math.random(0, 900)
+      j.y = 200
+      for i = 1, 1500 do
+        if i % 10 == 1 then
+          local r = math.random(4)
+          e = { derecha = r == 1, izquierda = r == 2, saltar = math.random() < 0.5 }
+        end
+        m:actualizar(semilla % 2 == 0 and 1 / 60 or 1 / 30, e)
+        local dentro = j.x < 0 or j.x + j.w > m.ancho or j.y < 0
+        for _, p in ipairs(m.plataformas) do
+          dentro = dentro or (j.x + 0.001 < p.x + p.w and p.x + 0.001 < j.x + j.w
+            and j.y + 0.001 < p.y + p.h and p.y + 0.001 < j.y + j.h)
+        end
+        if dentro then
+          esperar(false, ("semilla %d, paso %d: en (%.2f, %.2f)"):format(semilla, i, j.x, j.y))
+          return
+        end
+      end
+    end
   end)
 end

@@ -28,19 +28,66 @@ function motor.nuevo(ancho, alto)
     -- así que con más de eso la plataforma se ve pero no se alcanza.
     { x = 220, y = m.alto - 130, w = 180, h = 18 },
     { x = 480, y = m.alto - 220, w = 200, h = 18 },
+    -- La móvil: va y vuelve entre `desde` y `hasta`, a `vx` px/s.
+    { x = 420, y = m.alto - 130, w = 120, h = 18, vx = 80, desde = 420, hasta = 800 },
   }
   m.inicio = { x = m.jugador.x, y = m.jugador.y }
   return m
 end
 
+-- Con una pizca de margen: la plataforma móvil está en posiciones no enteras, y
+-- sin él un error de redondeo contaría como estar dentro y te subiría encima.
+local MARGEN = 1e-6
 local function solapan(a, b)
-  return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+  return a.x + MARGEN < b.x + b.w and b.x + MARGEN < a.x + a.w
+    and a.y + MARGEN < b.y + b.h and b.y + MARGEN < a.y + a.h
+end
+
+--- Desplaza al personaje `d` px porque lo mueve la plataforma `causa`. Se para
+-- contra lo que encuentre: otra plataforma o el borde del nivel.
+function motor:arrastrar(d, causa)
+  local j = self.jugador
+  j.x = j.x + d
+  for _, p in ipairs(self.plataformas) do
+    if p ~= causa and solapan(j, p) then
+      if d > 0 then j.x = p.x - j.w else j.x = p.x + p.w end
+    end
+  end
+  j.x = math.max(0, math.min(self.ancho - j.w, j.x))
+end
+
+--- Mueve las plataformas móviles, y con ellas al personaje si va encima.
+function motor:moverPlataformas(dt)
+  local j = self.jugador
+  for _, p in ipairs(self.plataformas) do
+    if p.vx then
+      local antes, sentido = p.x, p.vx
+      p.x = p.x + p.vx * dt
+      if p.x + p.w >= p.hasta then
+        p.x, p.vx = p.hasta - p.w, -math.abs(p.vx)
+      elseif p.x <= p.desde then
+        p.x, p.vx = p.desde, math.abs(p.vx)
+      end
+
+      if j.enSuelo and j.apoyo == p then
+        self:arrastrar(p.x - antes, p)
+      elseif solapan(j, p) then
+        -- Lo alcanza de lado: lo empuja, y si detrás no hay hueco, espera.
+        local x = j.x
+        self:arrastrar(sentido > 0 and p.x + p.w - j.x or p.x - j.w - j.x, p)
+        if solapan(j, p) then j.x, p.x = x, antes end
+      end
+    end
+  end
 end
 
 --- Un paso de simulación. `entrada` es { izquierda, derecha, saltar }.
 function motor:actualizar(dt, entrada)
   local j = self.jugador
   entrada = entrada or {}
+
+  -- Primero las plataformas: el personaje parte de donde lo han dejado.
+  self:moverPlataformas(dt)
 
   j.vx = 0
   if entrada.izquierda then j.vx = -VELOCIDAD end
@@ -76,6 +123,7 @@ function motor:actualizar(dt, entrada)
         j.y = p.y - j.h
         j.vy = 0
         j.enSuelo = true
+        j.apoyo = p
         j.segundoSalto = true
       elseif j.vy < 0 then
         j.y = p.y + p.h

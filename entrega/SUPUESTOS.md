@@ -36,6 +36,14 @@ Formato libre; el contenido importa más que la forma.
 - **R-18, «de un vistazo».** No es medible tal cual. Asumo un contraste mínimo de
   3:1 (el de WCAG para gráficos) entre personaje, plataformas y fondo, con prueba,
   más una revisión visual. Antes, plataformas y fondo estaban en 1.5.
+- **R-24, qué plataforma se mueve.** No había ninguna, así que añado una tercera,
+  a la altura de la primera, que va y vuelve entre x=420 y x=800.
+- **R-24, arrastre.** Solo te lleva si estás apoyado encima. Al saltar no
+  conservas su velocidad.
+- **R-24, obstáculos.** Si te lleva contra otra plataforma o el borde, te quedas
+  parado y ella sigue por debajo. Si te alcanza de lado te empuja, y si no hay
+  hueco detrás espera: nunca aplasta.
+- **R-24, reiniciar con R** no devuelve la plataforma a su punto de partida.
 
 ## Lo que dejé fuera, y por qué
 
