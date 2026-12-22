@@ -242,4 +242,40 @@ return function (t)
       end
     end
   end)
+
+  -- Cuántas veces sale `evento` en `pasos` pasos con la misma entrada.
+  local function veces(m, evento, pasos, entrada)
+    local n = 0
+    for _ = 1, pasos do
+      m:actualizar(1 / 60, entrada)
+      if m.eventos[evento] then n = n + 1 end
+    end
+    return n
+  end
+
+  t("avisa de un salto una sola vez", function (esperar)
+    local m = motor.nuevo()
+    esperar(veces(m, "salto", 200, {}) == 0, "caer y aterrizar no es saltar")
+    esperar(veces(m, "salto", 20, { saltar = true }) == 1, "uno por salto")
+  end)
+
+  t("avisa del golpe de cabeza contra una plataforma", function (esperar)
+    local m = motor.nuevo()
+    local j, p = m.jugador, m.plataformas[2]
+    j.x, j.y, j.vy = p.x + 50, p.y + p.h + 10, -400
+    esperar(veces(m, "cabeza", 20, {}) == 1, "una vez")
+  end)
+
+  t("avisa del golpe de lado una vez, aunque se siga empujando", function (esperar)
+    local m = motor.nuevo()
+    local j, p = m.jugador, m.plataformas[2]
+    j.x, j.y, j.vy = p.x - j.w - 1, p.y - 20, 0
+    esperar(veces(m, "lado", 10, { derecha = true }) == 1, "una vez")
+  end)
+
+  t("los bordes del nivel no cuentan como golpe", function (esperar)
+    for _, hacia in ipairs({ "izquierda", "derecha" }) do
+      esperar(veces(motor.nuevo(), "lado", 600, { [hacia] = true }) == 0, "borde: " .. hacia)
+    end
+  end)
 end

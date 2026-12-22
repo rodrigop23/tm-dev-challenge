@@ -41,6 +41,13 @@ Formato libre; el contenido importa más que la forma.
   parado y ella sigue por debajo. Si te alcanza de lado te empuja, y si no hay
   hueco detrás espera: nunca aplasta.
 - **R-24, reiniciar con R** no devuelve la plataforma a su punto de partida.
+- **R-95, la tecla C ya copiaba todos los requisitos.** C pasa a silenciar, como
+  pide R-95, y copiar todos se muda al 0.
+- **R-95, no había ningún sonido que silenciar.** Añado tres, distintos entre sí:
+  al saltar, al dar con la cabeza en una plataforma y al dar contra su costado.
+  Los bordes de la pantalla no suenan.
+- **R-95, alcance.** C silencia todo el juego, y al abrirlo empieza con sonido. El
+  aviso es el mismo que al copiar: amarillo al silenciar, verde al activar.
 
 ## Lo que dejé fuera, y por qué
 

@@ -51,8 +51,25 @@ function pintar.mundo(m)
 
   love.graphics.setColor(0.55, 0.6, 0.7)
   love.graphics.print(
-    "flechas o A/D · espacio salta · R reinicia · C copia · E entrega ya · " ..
+    "flechas o A/D · espacio salta · R reinicia · C silencia · E entrega ya · " ..
     "F5 recarga tu código · TAB esconde el panel", 14, 12)
+  love.graphics.setColor(1, 1, 1)
+end
+
+local AVISOS = {
+  verde = { fondo = { 0.1, 0.35, 0.2, 0.92 }, letra = { 0.6, 0.95, 0.7 } },
+  amarillo = { fondo = { 0.42, 0.33, 0.05, 0.92 }, letra = { 1, 0.88, 0.4 } },
+}
+
+--- El aviso va en medio de la pantalla, no en una esquina del panel: si no se
+-- ve, la tecla parece rota aunque haya funcionado.
+function pintar.aviso(texto, color)
+  local c = AVISOS[color]
+  local W, H = love.graphics.getWidth(), love.graphics.getHeight()
+  love.graphics.setColor(c.fondo)
+  love.graphics.rectangle("fill", W / 2 - 190, H / 2 - 26, 380, 52, 8)
+  love.graphics.setColor(c.letra)
+  love.graphics.printf(texto, W / 2 - 180, H / 2 - 8, 360, "center")
   love.graphics.setColor(1, 1, 1)
 end
 
@@ -65,7 +82,7 @@ function pintar.rueda(dy)
   pintar.scroll = math.max(0, math.min(pintar.maxScroll, pintar.scroll - dy * 40))
 end
 
-function pintar.requisitos(R, copiado)
+function pintar.requisitos(R)
   local x, y, w = love.graphics.getWidth() - 360, 50, 346
   love.graphics.setColor(0, 0, 0, 0.72)
   love.graphics.rectangle("fill", x, y, w, love.graphics.getHeight() - y - 20, 8)
@@ -100,7 +117,7 @@ function pintar.requisitos(R, copiado)
       x + 14, y + 52, w - 28)
     -- La ayuda puede ocupar una línea o dos según el ancho de la ventana, así
     -- que se mide: con una altura fija, el primer requisito se montaba encima.
-    local ayuda = "1-9 copia uno · C todos · rueda baja · los tienes en entrega/"
+    local ayuda = "1-9 copia uno · 0 todos · rueda baja · los tienes en entrega/"
     local fuente = love.graphics.getFont()
     local _, lineasAyuda = fuente:getWrap(ayuda, w - 28)
     love.graphics.setColor(0.45, 0.55, 0.7)
@@ -142,18 +159,6 @@ function pintar.requisitos(R, copiado)
     end
   end
 
-  -- El aviso de copiado va en medio de la pantalla, no en una esquina del panel:
-  -- si no se ve, la tecla parece rota aunque haya funcionado.
-  if copiado then
-    local W, H = love.graphics.getWidth(), love.graphics.getHeight()
-    love.graphics.setColor(0.1, 0.35, 0.2, 0.92)
-    love.graphics.rectangle("fill", W / 2 - 190, H / 2 - 26, 380, 52, 8)
-    love.graphics.setColor(0.6, 0.95, 0.7)
-    love.graphics.printf(
-      copiado == "todos" and "todos los requisitos, copiados"
-        or ("copiado: " .. tostring(copiado)),
-      W / 2 - 180, H / 2 - 8, 360, "center")
-  end
   if R.run then
     love.graphics.setColor(0.4, 0.45, 0.55)
     love.graphics.printf("vía " .. (R.via or "?"), x + 14, love.graphics.getHeight() - 34, w - 28)

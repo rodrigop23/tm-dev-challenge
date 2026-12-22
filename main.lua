@@ -12,9 +12,10 @@
   atraviesa el suelo. A partir de ahí, los requisitos van llegando solos.
 ]]
 
--- `motor` y `pintar` no son locales fijos: F5 los vuelve a cargar.
+-- `motor`, `pintar` y `sonido` no son locales fijos: F5 los vuelve a cargar.
 local motor = require("src.motor")
 local pintar = require("src.pintar")
+local sonido = require("src.sonido")
 local requisitos = require("src.requisitos")
 local decision = require("src.decision")
 local plan = require("src.plan")
@@ -24,8 +25,7 @@ local ENDPOINT = os.getenv("TM_ENDPOINT") or
   "https://script.google.com/macros/s/AKfycbzAnxZy6WchTCI93EArs_-bHfEhOm0XoBSa7HhuLEgi6egs6KLzQ4miCovR7Y2A1GH5Ug/exec"
 
 local mundo, panel, correo, clave = nil, true, nil, nil
-local copiado = 0        -- segundos que queda el aviso en pantalla
-local copiadoQue = ""    -- qué se copió, para decirlo en el aviso
+local aviso = { quedan = 0, texto = "", color = "verde" }   -- el del centro
 local fallo = nil        -- el último error de tu código, si lo hubo
 local falloRed = nil     -- y el del panel, que nunca debería tumbar la partida
 local recargado = 0      -- segundos que queda el aviso de recarga
@@ -59,6 +59,7 @@ local function recargar()
   local ok, err = pcall(function ()
     motor = require("src.motor")
     pintar = require("src.pintar")
+    sonido = require("src.sonido")
     local nuevo = motor.nuevo()
     -- Se conserva dónde estabas: recargar no debería devolverte al principio.
     if mundo and mundo.jugador and nuevo.jugador then
@@ -74,6 +75,10 @@ local function recargar()
     return
   end
   fallo, recargado = nil, 1.5
+end
+
+local function avisar(texto, color)
+  aviso.quedan, aviso.texto, aviso.color = 2.5, texto, color
 end
 
 --- Sella el plan, abre la partida y arranca el reloj. En ese orden.
@@ -126,7 +131,7 @@ function love.update(dt)
     if plan.listo then sellarYEmpezar() end
     return
   end
-  if copiado > 0 then copiado = copiado - dt end
+  if aviso.quedan > 0 then aviso.quedan = aviso.quedan - dt end
   if recargado > 0 then recargado = recargado - dt end
   decision.actualizar(requisitos)
 
@@ -151,6 +156,7 @@ function love.update(dt)
       derecha = love.keyboard.isDown("right", "d"),
       saltar = love.keyboard.isDown("space", "up", "w"),
     })
+    sonido.tocar(mundo.eventos)
   end)
   if not ok then fallo = tostring(err) end
 end
@@ -181,7 +187,8 @@ function love.draw()
     love.graphics.print("recargado", 14, 34)
     love.graphics.setColor(1, 1, 1)
   end
-  if panel then pintar.requisitos(requisitos, copiado > 0 and copiadoQue or nil) end
+  if panel then pintar.requisitos(requisitos) end
+  if aviso.quedan > 0 then pintar.aviso(aviso.texto, aviso.color) end
   decision.dibujar(requisitos)
 end
 
@@ -200,21 +207,25 @@ function love.keypressed(tecla)
   if tecla == "r" then fallo = nil; pcall(function () mundo:reiniciar() end) end
   -- Los requisitos se trabajan pegándoselos a tu agente de uno en uno, y en un
   -- lienzo no se pueden seleccionar con el ratón. Cada número copia el suyo;
-  -- C los copia todos, para cuando quieras el panorama completo.
+  -- 0 los copia todos, para cuando quieras el panorama completo.
   local n = tonumber((tecla:gsub("^kp", "")))
   if n and n >= 1 and n <= 9 then
     local texto = requisitos.comoTexto(n)
     if texto ~= "" then
       love.system.setClipboardText(texto)
-      copiado, copiadoQue = 2.5, (requisitos.lista[n] or {}).id or ""
+      avisar("copiado: " .. ((requisitos.lista[n] or {}).id or ""), "verde")
     end
   end
-  if tecla == "c" then
+  if n == 0 then
     local texto = requisitos.comoTexto()
     if texto ~= "" then
       love.system.setClipboardText(texto)
-      copiado, copiadoQue = 2.5, "todos"
+      avisar("todos los requisitos, copiados", "verde")
     end
+  end
+  if tecla == "c" then
+    if sonido.alternar() then avisar("sonido silenciado", "amarillo")
+    else avisar("sonido activado", "verde") end
   end
   if tecla == "f5" then recargar() end
   if tecla == "escape" then love.event.quit() end

@@ -30,6 +30,7 @@ function motor.nuevo(ancho, alto)
     -- La móvil: va y vuelve entre `desde` y `hasta`, a `vx` px/s.
     { x = 420, y = m.alto - 130, w = 120, h = 18, vx = 80, desde = 420, hasta = 800 },
   }
+  m.eventos = {}
   m.inicio = { x = m.jugador.x, y = m.jugador.y }
   return m
 end
@@ -72,6 +73,7 @@ function motor:moverPlataformas(dt)
         self:arrastrar(p.x - antes, p)
       elseif solapan(j, p) then
         -- Lo alcanza de lado: lo empuja, y si detrás no hay hueco, espera.
+        self.rozando = true
         local x = j.x
         self:arrastrar(sentido > 0 and p.x + p.w - j.x or p.x - j.w - j.x, p)
         if solapan(j, p) then j.x, p.x = x, antes end
@@ -85,6 +87,12 @@ function motor:actualizar(dt, entrada)
   local j = self.jugador
   entrada = entrada or {}
 
+  -- Lo que pasa en este paso: `salto`, `cabeza` o `lado`. Es para quien pinta o
+  -- hace sonar; el motor no lo usa.
+  self.eventos = {}
+  local rozaba = self.rozando
+  self.rozando = false
+
   -- Primero las plataformas: el personaje parte de donde lo han dejado.
   self:moverPlataformas(dt)
 
@@ -94,6 +102,7 @@ function motor:actualizar(dt, entrada)
   if entrada.saltar and j.enSuelo then
     j.vy = -IMPULSO
     j.enSuelo = false
+    self.eventos.salto = true
   end
 
   j.vy = j.vy + GRAVEDAD * dt
@@ -104,8 +113,11 @@ function motor:actualizar(dt, entrada)
   for _, p in ipairs(self.plataformas) do
     if solapan(j, p) then
       if j.vx > 0 then j.x = p.x - j.w elseif j.vx < 0 then j.x = p.x + p.w end
+      self.rozando = true
     end
   end
+  -- Solo al llegar: seguir empujando contra el costado no es otro golpe.
+  if self.rozando and not rozaba then self.eventos.lado = true end
 
   j.y = j.y + j.vy * dt
   j.enSuelo = false
@@ -119,6 +131,7 @@ function motor:actualizar(dt, entrada)
       elseif j.vy < 0 then
         j.y = p.y + p.h
         j.vy = 0
+        self.eventos.cabeza = true
       end
     end
   end
