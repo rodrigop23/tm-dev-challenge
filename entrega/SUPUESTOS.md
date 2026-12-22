@@ -8,9 +8,6 @@ no al final: al final no te va a dar tiempo.
 Una línea por decisión que tuviste que tomar porque el requisito no la definía.
 Formato libre; el contenido importa más que la forma.
 
-- (ejemplo) *R-30 pide respetar el "modo silencioso" y eso no existe en ninguna
-  parte. Asumo que se refiere a no reproducir sonidos, lo implemento así y lo
-  dejo dicho aquí.*
 - **R-01, «no se sale de la pantalla».** Asumo que «pantalla» es el nivel
   completo, no la ventana. El nivel mide siempre 960×540 y se escala entero a la
   ventana, con bandas si cambia la proporción.
@@ -54,10 +51,17 @@ Formato libre; el contenido importa más que la forma.
 Lo mismo, para lo que no hiciste. Dejar algo fuera con el motivo escrito puntúa
 más que entregarlo a medias.
 
-- (ejemplo) *R-70, multijugador a pantalla partida: no cabe en el tiempo que
-  queda y tocaría el bucle entero. Prefiero entregar lo demás funcionando.*
+- **R-71, editor de niveles.** Llegó en el minuto 28. Necesita otra pantalla,
+  dibujar con el ratón, guardar y volver a cargar el nivel, y no cabe bien hecho en
+  el tiempo que quedaba. Se prefirió entregar lo demás terminado y probado.
+- **R-20, doble salto.** Se hizo y se quitó, porque R-80 pide quitarlo.
 
 ## Lo que me dio la IA y no verifiqué
 
 Si algo salió del modelo y no lo comprobaste, dilo aquí. **No resta.** Lo que no
 sobrevive es entregarlo como propio sin haberlo mirado.
+
+- El código y las pruebas los escribió el agente. Los sonidos y el juego se
+  probaron a mano en macOS; **no se ha probado en Windows ni en Linux**.
+- **Sin comprobar:** qué pasa en un equipo sin salida de audio. El código está
+  escrito para seguir callado, pero nadie lo ha visto en uno.

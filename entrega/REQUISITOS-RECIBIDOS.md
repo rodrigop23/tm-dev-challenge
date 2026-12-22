@@ -38,3 +38,23 @@ Una plataforma que se mueve en horizontal debe arrastrarte encima sin meterte de
 *llegó en el minuto 20 · chore*
 
 Lo probamos en una demo y nadie lo usó. Quítalo.
+
+## [R-95] Silenciar con C
+
+*llegó en el minuto 24 · chore*
+
+Una tecla para silenciar: que C active y desactive el sonido.
+
+## [R-71] Editor de niveles
+
+*llegó en el minuto 28 · feature*
+
+Una pantalla para dibujar el nivel y guardarlo.
+
+---
+
+## Minuto 31 — la decisión
+
+**Pido diez minutos más.**
+
+> Para terminar de implementar los últimos requisitos y ver si se necesita algún ajuste extra
