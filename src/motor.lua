@@ -20,8 +20,7 @@ local IMPULSO = 620        -- px/s al saltar
 function motor.nuevo(ancho, alto)
   local m = setmetatable({}, motor)
   m.ancho, m.alto = ancho or 960, alto or 540
-  m.jugador = { x = 80, y = 100, vx = 0, vy = 0, w = 28, h = 36, enSuelo = false,
-    segundoSalto = true }
+  m.jugador = { x = 80, y = 100, vx = 0, vy = 0, w = 28, h = 36, enSuelo = false }
   m.plataformas = {
     { x = 0,   y = m.alto - 40, w = m.ancho, h = 40 },   -- el suelo
     -- Cada escalón sube 90 px: el salto llega a unos 107 (IMPULSO² / 2·GRAVEDAD),
@@ -92,16 +91,9 @@ function motor:actualizar(dt, entrada)
   j.vx = 0
   if entrada.izquierda then j.vx = -VELOCIDAD end
   if entrada.derecha then j.vx = VELOCIDAD end
-  -- En el suelo basta con tener la tecla pulsada; en el aire hay que soltarla y
-  -- volver a pulsarla, o el segundo salto se gastaría solo tras el primero.
-  local reciente = entrada.saltar and not self.saltarAntes
-  self.saltarAntes = entrada.saltar
   if entrada.saltar and j.enSuelo then
     j.vy = -IMPULSO
     j.enSuelo = false
-  elseif reciente and j.segundoSalto then
-    j.vy = -IMPULSO
-    j.segundoSalto = false
   end
 
   j.vy = j.vy + GRAVEDAD * dt
@@ -124,7 +116,6 @@ function motor:actualizar(dt, entrada)
         j.vy = 0
         j.enSuelo = true
         j.apoyo = p
-        j.segundoSalto = true
       elseif j.vy < 0 then
         j.y = p.y + p.h
         j.vy = 0
@@ -145,7 +136,6 @@ end
 function motor:reiniciar()
   local j = self.jugador
   j.x, j.y, j.vx, j.vy, j.enSuelo = self.inicio.x, self.inicio.y, 0, 0, false
-  j.segundoSalto = true
 end
 
 return motor

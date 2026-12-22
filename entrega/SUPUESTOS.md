@@ -27,12 +27,9 @@ Formato libre; el contenido importa más que la forma.
   quien llama. Con total 0 devuelve 0.
 - **R-14, `limitar` con el mínimo mayor que el máximo** queda sin definir y sin
   prueba: es un mal uso de la función, no un caso que haya que sostener.
-- **R-20, caer sin haber saltado.** Si el personaje se deja caer de una
-  plataforma, puede saltar una vez en el aire, y solo una.
-- **R-20, «volver a tocar suelo».** Asumo que es apoyarse encima del suelo o de
-  una plataforma. Golpearla con la cabeza o de lado no recupera el salto.
-- **R-20, pulsación y fuerza.** El segundo salto exige soltar la tecla y volver a
-  pulsarla, y tiene la misma fuerza que el primero aunque el personaje caiga.
+- **R-20 y R-80 se contradicen:** uno pide el doble salto y el otro quitarlo. Manda
+  R-80, que es posterior y da un motivo. R-20 se hizo (commit `679e934`) y R-80 lo
+  borra entero, incluido el salto en el aire al dejarse caer de una plataforma.
 - **R-18, «de un vistazo».** No es medible tal cual. Asumo un contraste mínimo de
   3:1 (el de WCAG para gráficos) entre personaje, plataformas y fondo, con prueba,
   más una revisión visual. Antes, plataformas y fondo estaban en 1.5.
