@@ -33,6 +33,9 @@ Formato libre; el contenido importa más que la forma.
   una plataforma. Golpearla con la cabeza o de lado no recupera el salto.
 - **R-20, pulsación y fuerza.** El segundo salto exige soltar la tecla y volver a
   pulsarla, y tiene la misma fuerza que el primero aunque el personaje caiga.
+- **R-18, «de un vistazo».** No es medible tal cual. Asumo un contraste mínimo de
+  3:1 (el de WCAG para gráficos) entre personaje, plataformas y fondo, con prueba,
+  más una revisión visual. Antes, plataformas y fondo estaban en 1.5.
 
 ## Lo que dejé fuera, y por qué
 

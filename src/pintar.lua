@@ -2,6 +2,16 @@
 -- fichero, deja de poder probarse sin abrir una ventana.
 local pintar = {}
 
+-- Personaje cálido sobre un nivel frío: se distinguen por tono y también por
+-- luminosidad. `tests/pintar_spec.lua` exige 3:1 de contraste entre los tres.
+pintar.colores = {
+  fondo = { 0.07, 0.08, 0.11 },
+  solido = { 0.36, 0.44, 0.56 },      -- suelo y plataformas
+  personaje = { 1.00, 0.80, 0.25 },
+}
+local BORDE = { 0.74, 0.82, 0.92 }    -- la cara que se pisa
+local OJOS = { 0.10, 0.10, 0.14 }
+
 --- Cómo encaja el nivel en la ventana: escala y esquina superior izquierda.
 -- Cabe entero, sin deformarse y centrado; lo que sobra son bandas. No llama a
 -- `love.*`, así que se prueba sin abrir una ventana.
@@ -21,17 +31,22 @@ function pintar.mundo(m)
   love.graphics.translate(dx, dy)
   love.graphics.scale(escala)
 
-  love.graphics.setColor(0.07, 0.08, 0.11)
+  love.graphics.setColor(pintar.colores.fondo)
   love.graphics.rectangle("fill", 0, 0, m.ancho, m.alto)
 
-  love.graphics.setColor(0.18, 0.21, 0.27)
   for _, p in ipairs(m.plataformas) do
+    love.graphics.setColor(pintar.colores.solido)
     love.graphics.rectangle("fill", p.x, p.y, p.w, p.h, 3)
+    love.graphics.setColor(BORDE)
+    love.graphics.rectangle("fill", p.x, p.y, p.w, 4, 2)
   end
 
   local j = m.jugador
-  love.graphics.setColor(0.31, 0.61, 0.98)
+  love.graphics.setColor(pintar.colores.personaje)
   love.graphics.rectangle("fill", j.x, j.y, j.w, j.h, 4)
+  love.graphics.setColor(OJOS)
+  love.graphics.rectangle("fill", j.x + 6, j.y + 9, 5, 8, 2)
+  love.graphics.rectangle("fill", j.x + j.w - 11, j.y + 9, 5, 8, 2)
   love.graphics.pop()
 
   love.graphics.setColor(0.55, 0.6, 0.7)
