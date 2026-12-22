@@ -27,6 +27,12 @@ Formato libre; el contenido importa más que la forma.
   quien llama. Con total 0 devuelve 0.
 - **R-14, `limitar` con el mínimo mayor que el máximo** queda sin definir y sin
   prueba: es un mal uso de la función, no un caso que haya que sostener.
+- **R-20, caer sin haber saltado.** Si el personaje se deja caer de una
+  plataforma, puede saltar una vez en el aire, y solo una.
+- **R-20, «volver a tocar suelo».** Asumo que es apoyarse encima del suelo o de
+  una plataforma. Golpearla con la cabeza o de lado no recupera el salto.
+- **R-20, pulsación y fuerza.** El segundo salto exige soltar la tecla y volver a
+  pulsarla, y tiene la misma fuerza que el primero aunque el personaje caiga.
 
 ## Lo que dejé fuera, y por qué
 

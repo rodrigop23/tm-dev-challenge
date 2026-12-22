@@ -27,3 +27,7 @@ _Avoid_: piso
 **Panel**:
 La lista de requisitos y el reloj del reto, superpuestos al nivel. No forma parte del juego.
 _Avoid_: HUD, marcador
+
+**Segundo salto**:
+El único salto que el **Personaje** puede dar en el aire. Se recupera al apoyarse encima del **Suelo** o de una **Plataforma**.
+_Avoid_: doble salto (son los dos juntos), salto extra
