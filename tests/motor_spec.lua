@@ -78,4 +78,39 @@ return function (t)
     end
     esperar(llego, "un salto hacia la derecha tendría que dejarlo encima")
   end)
+
+  t("no se sale por la derecha", function (esperar)
+    local m = motor.nuevo()
+    for _ = 1, 600 do m:actualizar(1 / 60, { derecha = true }) end
+    esperar(m.jugador.x + m.jugador.w == m.ancho, "se para justo en el borde")
+    esperar(m.jugador.enSuelo, "y sigue apoyado: el suelo llega hasta ahí")
+  end)
+
+  t("no atraviesa una plataforma desde abajo", function (esperar)
+    local m = motor.nuevo()
+    local j, p = m.jugador, m.plataformas[2]
+    j.x = p.x + 50
+    j.y = m.plataformas[1].y - j.h
+    m:actualizar(1 / 60, {})
+    m:actualizar(1 / 60, { saltar = true })
+    local toco = false
+    for _ = 1, 60 do
+      m:actualizar(1 / 60, {})
+      esperar(j.y >= p.y + p.h, "la cabeza no pasa de la cara de abajo")
+      if j.y == p.y + p.h then toco = true end
+    end
+    esperar(toco, "el salto tiene que llegar a tocarla, o no prueba nada")
+  end)
+
+  t("no atraviesa una plataforma de lado", function (esperar)
+    for _, caso in ipairs({ "derecha", "izquierda" }) do
+      local m = motor.nuevo()
+      local j, p = m.jugador, m.plataformas[2]
+      local tope = caso == "derecha" and p.x - j.w or p.x + p.w
+      j.x = caso == "derecha" and tope - 2 or tope + 2
+      j.y = p.y - 10
+      m:actualizar(1 / 60, { [caso] = true })
+      esperar(j.x == tope, "hacia la " .. caso .. " se para en el canto")
+    end
+  end)
 end

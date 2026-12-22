@@ -2,8 +2,27 @@
 -- fichero, deja de poder probarse sin abrir una ventana.
 local pintar = {}
 
+--- Cómo encaja el nivel en la ventana: escala y esquina superior izquierda.
+-- Cabe entero, sin deformarse y centrado; lo que sobra son bandas. No llama a
+-- `love.*`, así que se prueba sin abrir una ventana.
+function pintar.encaje(anchoVentana, altoVentana, anchoNivel, altoNivel)
+  local escala = math.min(anchoVentana / anchoNivel, altoVentana / altoNivel)
+  return escala,
+    (anchoVentana - anchoNivel * escala) / 2,
+    (altoVentana - altoNivel * escala) / 2
+end
+
 function pintar.mundo(m)
-  love.graphics.clear(0.07, 0.08, 0.11)
+  love.graphics.clear(0.03, 0.03, 0.05)   -- las bandas
+
+  local escala, dx, dy = pintar.encaje(
+    love.graphics.getWidth(), love.graphics.getHeight(), m.ancho, m.alto)
+  love.graphics.push()
+  love.graphics.translate(dx, dy)
+  love.graphics.scale(escala)
+
+  love.graphics.setColor(0.07, 0.08, 0.11)
+  love.graphics.rectangle("fill", 0, 0, m.ancho, m.alto)
 
   love.graphics.setColor(0.18, 0.21, 0.27)
   for _, p in ipairs(m.plataformas) do
@@ -13,6 +32,7 @@ function pintar.mundo(m)
   local j = m.jugador
   love.graphics.setColor(0.31, 0.61, 0.98)
   love.graphics.rectangle("fill", j.x, j.y, j.w, j.h, 4)
+  love.graphics.pop()
 
   love.graphics.setColor(0.55, 0.6, 0.7)
   love.graphics.print(
@@ -76,7 +96,8 @@ function pintar.requisitos(R, copiado)
     -- pantalla y no hay forma de leerlos.
     local arriba = y + 72 + fuente:getHeight() * #lineasAyuda + 8
     local abajo = love.graphics.getHeight() - 56
-    love.graphics.setScissor(x, arriba, w, abajo - arriba)
+    -- Con la ventana muy baja no queda sitio, y un alto negativo es un error.
+    love.graphics.setScissor(x, arriba, w, math.max(0, abajo - arriba))
     local dy = arriba + 6 - pintar.scroll
     for i, r in ipairs(R.lista) do
       -- El número delante es la tecla que lo copia: trabajar es mandarle uno al

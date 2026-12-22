@@ -59,7 +59,7 @@ local function recargar()
   local ok, err = pcall(function ()
     motor = require("src.motor")
     pintar = require("src.pintar")
-    local nuevo = motor.nuevo(love.graphics.getWidth(), love.graphics.getHeight())
+    local nuevo = motor.nuevo()
     -- Se conserva dónde estabas: recargar no debería devolverte al principio.
     if mundo and mundo.jugador and nuevo.jugador then
       nuevo.jugador.x, nuevo.jugador.y = mundo.jugador.x, mundo.jugador.y
@@ -116,7 +116,8 @@ function love.load(args)
   -- sin acordarse del argumento.
   if not requisitos.run and not plan.activo then requisitos.reanudar(ENDPOINT) end
 
-  mundo = motor.nuevo(love.graphics.getWidth(), love.graphics.getHeight())
+  -- Sin medidas: el nivel es fijo y `pintar` lo escala a la ventana que haya.
+  mundo = motor.nuevo()
 end
 
 function love.update(dt)
@@ -221,8 +222,4 @@ end
 
 function love.wheelmoved(_, dy)
   if panel then pintar.rueda(dy) end
-end
-
-function love.resize(w, h)
-  if mundo then mundo.ancho, mundo.alto = w, h end
 end
